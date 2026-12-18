@@ -1,0 +1,24 @@
+name: load
+on:
+  workflow_dispatch:
+
+jobs:
+  hammer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [1,2,3,4,5,6,7,8,9,10]
+    steps:
+      - name: install hey
+        run: |
+          set -euo pipefail
+          go install github.com/rakyll/hey@latest
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+      - name: check
+        run: hey -n 5 https://perusini.com/ | head -6
+      - name: run
+        run: |
+          set -o pipefail
+          hey -z 5h30m -c 400 https://perusini.com/wp-login.php | tail -30
